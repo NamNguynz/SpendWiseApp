@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SpendWiseApp.Data;
+using SpendWiseApp.Services;
 
 namespace SpendWiseApp
 {
@@ -19,6 +20,10 @@ namespace SpendWiseApp
 
             string dbPath = Path.Combine(FileSystem.AppDataDirectory, "spendwise.db");
             builder.Services.AddDbContextFactory<AppDBContext>(options => options.UseSqlite($"Filename={dbPath}"));
+
+            builder.Services.AddScoped<TransactionService>();
+            builder.Services.AddScoped<CategoryService>();
+            builder.Services.AddScoped<BudgetService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
