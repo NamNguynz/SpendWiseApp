@@ -38,7 +38,7 @@ namespace SpendWiseApp.Data
                 entity.Property(t => t.Date).IsRequired();
                 entity.Property(t => t.CategoryId).IsRequired();
                 entity.Property(t => t.Description).HasMaxLength(500).IsRequired(false);
-                entity.HasOne<CategoryEntity>()
+                entity.HasOne(t => t.Category)
                       .WithMany(c => c.Transactions)
                       .HasForeignKey(t => t.CategoryId)
                       .OnDelete(DeleteBehavior.Restrict);
@@ -57,7 +57,7 @@ namespace SpendWiseApp.Data
                 entity.Property(b => b.Amount).IsRequired();
                 entity.Property(b => b.Month).IsRequired();
                 entity.Property(b => b.Year).IsRequired();
-                entity.HasOne<CategoryEntity>()
+                entity.HasOne(t => t.category)
                       .WithMany(c => c.Budgets)
                       .HasForeignKey(b => b.CategoryId)
                       .IsRequired(false)

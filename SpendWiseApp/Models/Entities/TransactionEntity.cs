@@ -12,5 +12,6 @@ namespace SpendWiseApp.Models.Entities
         public DateTime Date { get; set; }
         public int CategoryId { get; set; }
         public string Description { get; set; } = string.Empty;
+        public CategoryEntity Category { get; set; } = null!;
     }
 }

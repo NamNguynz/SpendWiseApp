@@ -12,5 +12,6 @@ namespace SpendWiseApp.Models.Entities
         public long Amount { get; set; }
         public int Month { get; set; }
         public int Year { get; set; }
+        public CategoryEntity category { get; set; } = null!;
     }
 }
