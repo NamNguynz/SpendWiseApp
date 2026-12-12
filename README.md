@@ -37,6 +37,64 @@
 ### V. Cơ cấu thư mục
 
 ### VI. Thiết kế CSDL
+```mermaid
+erDiagram
+    Categories ||--|{ Transactions : "phân loại"
+    Categories o|--|{ Budgets : "có hạn mức"
+
+    Categories {
+        int Id PK
+        string Name
+        string Type
+    }
+
+    Transactions {
+        int Id PK
+        int CategoryId FK
+        string Title
+        long Amount
+        datetime Date
+        string Description
+    }
+
+    Budgets {
+        int Id PK
+        int CategoryId FK
+        string Title
+        long Amount
+        int Month
+        int Year
+    }
+```
+
+1. Categories
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+|:---|:---|:---|:---|
+| `Id` | INTEGER | PK, AUTOINCREMENT | Mã danh mục |
+| `Name` | TEXT(100) | NOT NULL | Tên danh mục |
+| `Type` | INTEGER | NOT NULL | 0 = Income, 1 = Expense |
+ 
+2. Transactions
+ 
+| Cột | Kiểu | Ràng buộc | Mô tả |
+|:---|:---|:---|:---|
+| `Id` | INTEGER | PK, AUTOINCREMENT | Mã giao dịch |
+| `CategoryId` | INTEGER | FK → `Categories.Id`, NOT NULL, ON DELETE RESTRICT | Danh mục |
+| `Title` | TEXT(100) | NOT NULL | Tên giao dịch |
+| `Amount` | INTEGER | NOT NULL, > 0 | Số tiền (thu hay chi theo danh mục) |
+| `Date` | TEXT | NOT NULL | Ngày phát sinh |
+| `Description` | TEXT(500) | NULL | Mô tả |
+
+3. Budgets
+ 
+| Cột | Kiểu | Ràng buộc | Mô tả |
+|:---|:---|:---|:---|
+| `Id` | INTEGER | PK, AUTOINCREMENT | Mã ngân sách |
+| `CategoryId` | INTEGER | FK → `Categories.Id`, NULLABLE, ON DELETE RESTRICT | Danh mục |
+| `Month` | INTEGER | NOT NULL, 1–12 | Tháng áp dụng |
+| `Year` | INTEGER | NOT NULL | Năm áp dụng |
+| `Amount` | INTEGER | NOT NULL, > 0 | Hạn mức |
 
 ### VII. Yêu cầu
 
