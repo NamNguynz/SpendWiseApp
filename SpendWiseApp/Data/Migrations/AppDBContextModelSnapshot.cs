@@ -49,7 +49,12 @@ namespace SpendWiseApp.Data.Migrations
                         .IsUnique()
                         .HasFilter("\"CategoryId\" IS NOT NULL");
 
-                    b.ToTable("Budgets", (string)null);
+                    b.ToTable("Budgets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Budgets_Amount_Positive", "Amount > 0");
+
+                            t.HasCheckConstraint("CK_Budgets_Month_Range", "Month BETWEEN 1 AND 12");
+                        });
                 });
 
             modelBuilder.Entity("SpendWiseApp.Models.Entities.CategoryEntity", b =>
@@ -60,6 +65,7 @@ namespace SpendWiseApp.Data.Migrations
 
                     b.Property<string>("CategoryName")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Type")
@@ -93,18 +99,22 @@ namespace SpendWiseApp.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
-                        .IsRequired()
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Transactions", (string)null);
+                    b.ToTable("Transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Transactions_Amount_Positive", "Amount > 0");
+                        });
                 });
 
             modelBuilder.Entity("SpendWiseApp.Models.Entities.BudgetEntity", b =>

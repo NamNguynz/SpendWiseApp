@@ -17,7 +17,7 @@ namespace SpendWiseApp.Data.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    CategoryName = table.Column<string>(type: "TEXT", nullable: false),
+                    CategoryName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
                     Type = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
@@ -41,6 +41,8 @@ namespace SpendWiseApp.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Budgets", x => x.Id);
+                    table.CheckConstraint("CK_Budgets_Amount_Positive", "Amount > 0");
+                    table.CheckConstraint("CK_Budgets_Month_Range", "Month BETWEEN 1 AND 12");
                     table.ForeignKey(
                         name: "FK_Budgets_Categories_CategoryId",
                         column: x => x.CategoryId,
@@ -55,15 +57,16 @@ namespace SpendWiseApp.Data.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Title = table.Column<string>(type: "TEXT", nullable: false),
+                    Title = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
                     Amount = table.Column<long>(type: "INTEGER", nullable: false),
                     Date = table.Column<DateTime>(type: "TEXT", nullable: false),
                     CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Description = table.Column<string>(type: "TEXT", nullable: false)
+                    Description = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Transactions", x => x.Id);
+                    table.CheckConstraint("CK_Transactions_Amount_Positive", "Amount > 0");
                     table.ForeignKey(
                         name: "FK_Transactions_Categories_CategoryId",
                         column: x => x.CategoryId,
