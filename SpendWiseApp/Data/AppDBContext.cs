@@ -23,7 +23,7 @@ namespace SpendWiseApp.Data
             {
                 entity.ToTable("Categories", table => table.HasCheckConstraint("CK_Categories_Type", "Type IN ('Income', 'Expense')"));
                 entity.HasKey(c => c.Id);
-                entity.Property(c => c.CategoryName).IsRequired();
+                entity.Property(c => c.CategoryName).IsRequired().HasMaxLength(100);
                 entity.Property(c => c.Type).IsRequired().HasConversion<string>();
                 entity.HasIndex(c => new { c.CategoryName, c.Type }).IsUnique();
             });
@@ -31,12 +31,13 @@ namespace SpendWiseApp.Data
             // Transaction
             modelBuilder.Entity<TransactionEntity>(entity =>
             {
-                entity.ToTable("Transactions");
+                entity.ToTable("Transactions", table => table.HasCheckConstraint("CK_Transactions_Amount_Positive", "Amount > 0"));
                 entity.HasKey(t => t.Id);
-                entity.Property(t => t.Title).IsRequired();
+                entity.Property(t => t.Title).IsRequired().HasMaxLength(100);
                 entity.Property(t => t.Amount).IsRequired();
                 entity.Property(t => t.Date).IsRequired();
                 entity.Property(t => t.CategoryId).IsRequired();
+                entity.Property(t => t.Description).HasMaxLength(500).IsRequired(false);
                 entity.HasOne<CategoryEntity>()
                       .WithMany(c => c.Transactions)
                       .HasForeignKey(t => t.CategoryId)
@@ -46,7 +47,11 @@ namespace SpendWiseApp.Data
             // Budget
             modelBuilder.Entity<BudgetEntity>(entity =>
             {
-                entity.ToTable("Budgets");
+                entity.ToTable("Budgets", table =>
+                {
+                    table.HasCheckConstraint("CK_Budgets_Amount_Positive", "Amount > 0");
+                    table.HasCheckConstraint("CK_Budgets_Month_Range", "Month BETWEEN 1 AND 12");
+                });
                 entity.HasKey(b => b.Id);
                 entity.Property(b => b.Title).IsRequired();
                 entity.Property(b => b.Amount).IsRequired();
