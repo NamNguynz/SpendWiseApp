@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using SpendWiseApp.Data;
 
 namespace SpendWiseApp
 {
@@ -13,15 +15,25 @@ namespace SpendWiseApp
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 });
-
             builder.Services.AddMauiBlazorWebView();
 
+            string dbPath = Path.Combine(FileSystem.AppDataDirectory, "spendwise.db");
+            builder.Services.AddDbContextFactory<AppDBContext>(options => options.UseSqlite($"Filename={dbPath}"));
+
 #if DEBUG
-    		builder.Services.AddBlazorWebViewDeveloperTools();
+            builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
 #endif
+            var app = builder.Build();
 
-            return builder.Build();
+            var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDBContext>>();
+            using (var context = dbFactory.CreateDbContext())
+            {
+                context.Database.MigrateAsync();
+            }
+
+            return app;
+
         }
     }
 }
