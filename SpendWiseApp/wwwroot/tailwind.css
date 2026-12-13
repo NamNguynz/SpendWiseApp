@@ -11,6 +11,7 @@
     --spacing: 0.25rem;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
+    --font-weight-bold: 700;
     --font-weight-extrabold: 800;
     --tracking-tight: -0.025em;
     --radius-xl: 0.75rem;
@@ -223,6 +224,9 @@
   .min-h-14 {
     min-height: calc(var(--spacing) * 14);
   }
+  .min-h-\[65px\] {
+    min-height: 65px;
+  }
   .min-h-dvh {
     min-height: 100dvh;
   }
@@ -250,6 +254,9 @@
   .items-center {
     align-items: center;
   }
+  .justify-between {
+    justify-content: space-between;
+  }
   .justify-center {
     justify-content: center;
   }
@@ -271,6 +278,9 @@
   .rounded-\[11px\] {
     border-radius: 11px;
   }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
   .rounded-xl {
     border-radius: var(--radius-xl);
   }
@@ -282,8 +292,15 @@
     border-right-style: var(--tw-border-style);
     border-right-width: 1px;
   }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
   .border-line {
     border-color: var(--color-line);
+  }
+  .bg-\[\#eae0ff\] {
+    background-color: #eae0ff;
   }
   .bg-\[\#eee7ff\] {
     background-color: #eee7ff;
@@ -333,6 +350,10 @@
   .text-\[22px\] {
     font-size: 22px;
   }
+  .font-bold {
+    --tw-font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
+  }
   .font-extrabold {
     --tw-font-weight: var(--font-weight-extrabold);
     font-weight: var(--font-weight-extrabold);
@@ -349,11 +370,20 @@
     --tw-tracking: var(--tracking-tight);
     letter-spacing: var(--tracking-tight);
   }
+  .whitespace-nowrap {
+    white-space: nowrap;
+  }
+  .text-\[\#5733b9\] {
+    color: #5733b9;
+  }
   .text-brand {
     color: var(--color-brand);
   }
   .text-brand\! {
     color: var(--color-brand) !important;
+  }
+  .text-ink {
+    color: var(--color-ink);
   }
   .text-muted {
     color: var(--color-muted);
@@ -367,9 +397,25 @@
   .filter {
     filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
+  @media (width >= 420px) {
+    .min-\[420px\]\:hidden {
+      display: none;
+    }
+    .min-\[420px\]\:inline {
+      display: inline;
+    }
+  }
+  @media (width >= 40rem) {
+    .sm\:block {
+      display: block;
+    }
+  }
   @media (width >= 48rem) {
     .md\:ml-\[220px\] {
       margin-left: 220px;
+    }
+    .md\:block {
+      display: block;
     }
     .md\:flex {
       display: flex;
