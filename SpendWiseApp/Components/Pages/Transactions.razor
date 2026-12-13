@@ -1,0 +1,165 @@
+@page "/giaodich"
+@inject TransactionService Service
+@inject CategoryService Categories
+
+<div class="mb-4 flex items-center justify-between gap-3">
+    <h1 class="text-3xl font-bold tracking-tight">Giao dịch</h1>
+    <button class="ui-primary" @onclick="() => OpenForm(null)">+ Thêm</button>
+</div>
+
+<div class="mb-3 flex flex-wrap gap-2">
+    <input class="ui-field min-w-0 flex-1" placeholder="Tìm giao dịch…" value="@search" @oninput="SearchAsync" />
+    <UiSelect TValue="int?" Value="categoryFilter" ValueChanged="FilterCategoryAsync" Options="filterOptions" Placeholder="Mọi danh mục" />
+</div>
+
+<section class="ui-card overflow-hidden">
+    @foreach (var t in items)
+    {
+        <button class="flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left" @onclick="() => selected = t">
+            <Icon Name="@t.Category.Icon" />
+            <span class="min-w-0 flex-1">
+                <span class="block truncate font-semibold">@t.Title</span>
+                <span class="block text-[13px] text-muted">@t.Category.CategoryName · @t.Date.ToString("dd/MM/yyyy")</span>
+            </span>
+            <span class="@(IsIncome(t) ? "font-semibold text-[#147455]" : "font-semibold")">@Money(t)</span>
+        </button>
+    }
+    @if (items.Count == 0)
+    {
+        <p class="px-4 py-10 text-center text-muted">Không có giao dịch nào.</p>
+    }
+</section>
+
+<div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+    <label class="flex items-center gap-2">
+        Hiển thị
+        <UiSelect TValue="int" Value="pageSize" ValueChanged="ChangeSizeAsync" Options="sizeOptions" />
+    </label>
+    <div class="flex items-center gap-2">
+        <button class="ui-field disabled:opacity-40" disabled="@(pageNumber <= 1)" @onclick="() => GoAsync(pageNumber - 1)">Trước</button>
+        <span>@pageNumber / @TotalPages</span>
+        <button class="ui-field disabled:opacity-40" disabled="@(pageNumber >= TotalPages)" @onclick="() => GoAsync(pageNumber + 1)">Sau</button>
+    </div>
+</div>
+
+@if (selected is not null)
+{
+    <Modal Title="@selected.Title" OnClose="() => selected = null">
+        <Actions>
+            <ActionMenu OnEdit="() => OpenForm(selected)" OnDelete="DeleteAsync" />
+        </Actions>
+        <ChildContent>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+                <dt class="text-muted">Số tiền</dt><dd class="font-semibold">@Money(selected)</dd>
+                <dt class="text-muted">Danh mục</dt><dd>@selected.Category.CategoryName</dd>
+                <dt class="text-muted">Ngày</dt><dd>@selected.Date.ToString("dd/MM/yyyy")</dd>
+                <dt class="text-muted">Mô tả</dt><dd>@(string.IsNullOrWhiteSpace(selected.Description) ? "—" : selected.Description)</dd>
+            </dl>
+        </ChildContent>
+    </Modal>
+}
+
+@if (input is not null)
+{
+    <Modal Title="@(editingId == 0 ? "Thêm giao dịch" : "Sửa giao dịch")" OnClose="() => input = null">
+        <EditForm Model="input" OnValidSubmit="SaveAsync" class="grid gap-3">
+            <DataAnnotationsValidator />
+            <label class="ui-label">Tên giao dịch<InputText class="ui-field" @bind-Value="input.Title" /></label>
+            <label class="ui-label">Số tiền (₫)<InputNumber class="ui-field" @bind-Value="input.Amount" /></label>
+            <label class="ui-label">Danh mục
+                <UiSelect TValue="int" @bind-Value="input.CategoryId" Options="categoryOptions" />
+            </label>
+            <label class="ui-label">Ngày<InputDate class="ui-field" @bind-Value="input.Date" /></label>
+            <label class="ui-label">Mô tả<InputTextArea class="ui-field py-2" @bind-Value="input.Description" /></label>
+            <div class="text-[14px] text-red-600"><ValidationSummary /> @error</div>
+            <button type="submit" class="ui-primary">Lưu</button>
+        </EditForm>
+    </Modal>
+}
+
+@code {
+    private List<CategoryEntity> categories = [];
+    private List<(int? Value, string Label)> filterOptions = [(null, "Mọi danh mục")];
+    private List<(int Value, string Label)> categoryOptions = [(0, "-- Chọn danh mục --")];
+    private static readonly List<(int Value, string Label)> sizeOptions = [(5, "5"), (10, "10"), (15, "15")];
+    private IReadOnlyCollection<TransactionEntity> items = [];
+    private TransactionEntity? selected;
+    private TransactionEntity? input;
+    private string search = "";
+    private string? error;
+    private int? categoryFilter;
+    private int pageNumber = 1, pageSize = 10, total, editingId;
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = (await Categories.GetAsync()).ToList();
+        filterOptions = [(null, "Mọi danh mục"), .. categories.Select(c => ((int?)c.Id, c.CategoryName))];
+        categoryOptions = [(0, "-- Chọn danh mục --"), .. categories.Select(c => (c.Id, $"{c.CategoryName} ({TypeText(c.Type)})"))];
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        (items, total) = await Service.GetAsync(search, null, null, categoryFilter, pageNumber, pageSize);
+        if (items.Count == 0 && pageNumber > 1)
+        {
+            pageNumber = TotalPages;
+            (items, total) = await Service.GetAsync(search, null, null, categoryFilter, pageNumber, pageSize);
+        }
+    }
+
+    private Task GoAsync(int target) { pageNumber = target; return LoadAsync(); }
+
+    private Task SearchAsync(ChangeEventArgs e) { search = e.Value?.ToString() ?? ""; return GoAsync(1); }
+
+    private Task FilterCategoryAsync(int? id)
+    {
+        categoryFilter = id;
+        return GoAsync(1);
+    }
+
+    private Task ChangeSizeAsync(int size)
+    {
+        pageSize = size;
+        return GoAsync(1);
+    }
+
+    private void OpenForm(TransactionEntity? t)
+    {
+        error = null;
+        editingId = t?.Id ?? 0;
+        input = t is null
+            ? new TransactionEntity { Date = DateTime.Today, CategoryId = categories.FirstOrDefault()?.Id ?? 0 }
+            : new TransactionEntity
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Amount = t.Amount,
+                Date = t.Date,
+                CategoryId = t.CategoryId,
+                Description = t.Description
+            };
+        selected = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        error = editingId == 0 ? await Service.CreateAsync(input!) : await Service.UpdateAsync(input!);
+        if (error is not null) return;
+        input = null;
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync()
+    {
+        await Service.DeleteAsync(selected!.Id);
+        selected = null;
+        await LoadAsync();
+    }
+
+    private static string TypeText(CategoryType type) => type == CategoryType.Income ? "Thu" : "Chi";
+    private static bool IsIncome(TransactionEntity t) => t.Category.Type == CategoryType.Income;
+    private static string Money(TransactionEntity t) => $"{(IsIncome(t) ? "+" : "−")}{t.Amount:N0} ₫";
+}

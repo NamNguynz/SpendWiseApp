@@ -1,0 +1,42 @@
+@typeparam TValue
+
+<div class="relative">
+    <button type="button" class="ui-field flex w-full items-center justify-between gap-2 text-left" @onclick="() => open = !open">
+        <span class="truncate @(SelectedLabel is null ? "text-muted" : "")">@(SelectedLabel ?? Placeholder)</span>
+        <Icon Name="chevronDown" Size="16" />
+    </button>
+
+    @if (open)
+    {
+        <div class="fixed inset-0 z-10" @onclick="() => open = false"></div>
+        <div class="absolute inset-x-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg">
+            @foreach (var option in Options)
+            {
+                <button type="button"
+                        class="@($"block min-h-10 w-full truncate rounded-lg px-3 text-left text-[14px] {(IsSelected(option) ? "bg-[#f1eaff] font-semibold text-brand" : "")}")"
+                        @onclick="() => SelectAsync(option.Value)">
+                    @option.Label
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public TValue Value { get; set; } = default!;
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<(TValue Value, string Label)> Options { get; set; } = [];
+    [Parameter] public string Placeholder { get; set; } = "Chọn…";
+
+    private bool open;
+
+    private string? SelectedLabel => Options.FirstOrDefault(o => EqualityComparer<TValue>.Default.Equals(o.Value, Value)).Label;
+
+    private bool IsSelected((TValue Value, string Label) option) => EqualityComparer<TValue>.Default.Equals(option.Value, Value);
+
+    private Task SelectAsync(TValue value)
+    {
+        open = false;
+        return ValueChanged.InvokeAsync(value);
+    }
+}

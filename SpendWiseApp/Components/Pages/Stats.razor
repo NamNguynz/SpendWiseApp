@@ -1,0 +1,96 @@
+@page "/thongke"
+@inject ReportService Reports
+@inject TransactionService Transactions
+
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-3xl font-bold tracking-tight">Báo cáo</h1>
+    <input type="month" class="ui-field" value="@month.ToString("yyyy-MM", CultureInfo.InvariantCulture)" @onchange="ChangeMonthAsync" />
+</div>
+
+<div class="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+    <section class="ui-card min-w-0 p-4">
+        <h2 class="text-lg font-bold">Dòng tiền 6 tháng</h2>
+        <p class="mt-1 flex gap-4 text-[13px] text-muted">
+            <span><span class="text-brand">●</span> Thu nhập</span><span><span class="text-[#cbbaf8]">●</span> Chi tiêu</span>
+        </p>
+        <div class="mt-4 grid h-48 grid-cols-6 gap-1">
+            @foreach (var m in trend)
+            {
+                <div class="flex min-w-0 flex-col items-center" title="@($"Thu {m.Income:N0} ₫ · Chi {m.Expense:N0} ₫")">
+                    <div class="flex w-full flex-1 items-end justify-center gap-1">
+                        <div class="w-2/5 max-w-6 rounded-t bg-brand" style="height:@Height(m.Income)%"></div>
+                        <div class="w-2/5 max-w-6 rounded-t bg-[#cbbaf8]" style="height:@Height(m.Expense)%"></div>
+                    </div>
+                    <span class="mt-1 text-xs text-muted">T@(m.Month.Month)</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="ui-card min-w-0 p-4">
+        <h2 class="text-lg font-bold">Cơ cấu chi tiêu</h2>
+        <p class="mt-1 text-[14px] text-muted">Tổng chi: @total.ToString("N0") ₫</p>
+        @for (var i = 0; i < categories.Count; i++)
+        {
+            var c = categories[i];
+            var percent = total == 0 ? 0 : c.Total * 100 / total;
+            <div class="mt-3">
+                <div class="flex justify-between gap-2 text-[14px]">
+                    <span class="truncate">@c.Name</span><span class="shrink-0">@c.Total.ToString("N0") ₫ · @percent%</span>
+                </div>
+                <div class="mt-1 h-2.5 rounded-full bg-[#f0edf6]">
+                    <div class="h-full rounded-full" style="width:@percent%; background:@Colors[i % Colors.Length]"></div>
+                </div>
+            </div>
+        }
+        @if (categories.Count == 0)
+        {
+            <p class="py-8 text-center text-muted">Chưa có khoản chi.</p>
+        }
+    </section>
+</div>
+
+@code {
+    private static readonly string[] Colors = ["#794ced", "#f6a258", "#3cbba1", "#b7a6ef", "#217f69"];
+    private DateTime month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private List<MonthTotal> trend = [];
+    private List<CategoryTotal> categories = [];
+    private long total, max = 1;
+
+    private sealed record MonthTotal(DateTime Month, long Income, long Expense);
+    private sealed record CategoryTotal(string Name, long Total);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        trend = [];
+        for (var i = 5; i >= 0; i--)
+        {
+            var m = month.AddMonths(-i);
+            var (income, expense) = await Reports.GetMonthAsync(m.Month, m.Year);
+            trend.Add(new MonthTotal(m, income, expense));
+        }
+
+        var (transactions, _) = await Transactions.GetAsync(null, null, null, null, 1, int.MaxValue);
+        categories = transactions
+            .Where(t => t.Date.Month == month.Month && t.Date.Year == month.Year && t.Category.Type == CategoryType.Expense)
+            .GroupBy(t => t.Category.CategoryName)
+            .Select(g => new CategoryTotal(g.Key, g.Sum(t => t.Amount)))
+            .OrderByDescending(c => c.Total)
+            .ToList();
+
+        total = categories.Sum(c => c.Total);
+        max = Math.Max(1, trend.Max(m => Math.Max(m.Income, m.Expense)));
+    }
+
+    private Task ChangeMonthAsync(ChangeEventArgs e)
+    {
+        if (!DateTime.TryParseExact(e.Value?.ToString(), "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var value))
+            return Task.CompletedTask;
+        month = value;
+        return LoadAsync();
+    }
+
+    private long Height(long value) => value * 100 / max;
+}
