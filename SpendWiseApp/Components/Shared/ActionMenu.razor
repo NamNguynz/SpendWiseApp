@@ -1,0 +1,45 @@
+﻿<div class="relative">
+    <button type="button" aria-label="Tùy chọn" aria-expanded="@open" class="grid size-11 place-items-center rounded-xl text-xl font-bold" @onclick="Toggle">⋯</button>
+
+    @if (open)
+    {
+        <div class="fixed inset-0 z-10" @onclick="Close"></div>
+        <div class="absolute right-0 z-20 w-44 rounded-xl border border-line bg-white p-1 shadow-lg">
+            <button type="button" class="block min-h-11 w-full rounded-lg px-3 text-left" @onclick="Edit">Chỉnh sửa</button>
+            <button type="button" class="block min-h-11 w-full rounded-lg px-3 text-left text-red-600" @onclick="Delete">
+                @(confirming ? "Xác nhận xóa?" : "Xóa")
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    private bool open, confirming;
+
+    private void Toggle()
+    {
+        open = !open;
+        confirming = false;
+    }
+
+    private void Close()
+    {
+        open = confirming = false;
+    }
+
+    private async Task Edit()
+    {
+        open = false;
+        await OnEdit.InvokeAsync();
+    }
+
+    private async Task Delete()
+    {
+        if (!confirming) { confirming = true; return; }
+        open = confirming = false;
+        await OnDelete.InvokeAsync();
+    }
+}

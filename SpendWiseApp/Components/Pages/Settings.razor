@@ -1,0 +1,122 @@
+@page "/caidat"
+@page "/danhmuc"
+@inject CategoryService Service
+
+<h1 class="mb-4 text-3xl font-bold tracking-tight">Cài đặt</h1>
+
+<section class="ui-card mb-4 grid max-w-xl gap-3 p-5">
+    <h2 class="text-lg font-bold">Hồ sơ</h2>
+    <label class="ui-label">Tên hiển thị<input class="ui-field" maxlength="36" @bind="name" /></label>
+    <label class="flex min-h-11 items-center gap-3"><input type="checkbox" class="size-5 accent-brand" @bind="hideBalance" />Ẩn số dư ở trang Tổng quan</label>
+    <button class="ui-primary justify-self-start" @onclick="SaveProfile">Lưu hồ sơ</button>
+    <p class="text-[14px] text-[#147455]">@notice</p>
+</section>
+
+<section class="ui-card max-w-xl overflow-hidden">
+    <div class="flex items-center justify-between p-4">
+        <h2 class="text-lg font-bold">Danh mục</h2>
+        <button class="ui-primary" @onclick="() => OpenForm(null)">+ Thêm</button>
+    </div>
+    @foreach (var c in categories)
+    {
+        <button class="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-left" @onclick="() => Select(c)">
+            <Icon Name="@c.Icon" />
+            <span class="min-w-0 flex-1 truncate font-semibold">@c.CategoryName</span>
+            <span class="text-[13px] text-muted">@TypeText(c.Type)</span>
+        </button>
+    }
+</section>
+
+@if (selected is not null)
+{
+    <Modal Title="@selected.CategoryName" OnClose="() => selected = null">
+        <Actions>
+            <ActionMenu OnEdit="() => OpenForm(selected)" OnDelete="DeleteAsync" />
+        </Actions>
+        <ChildContent>
+            <div class="flex items-center gap-3">
+                <Icon Name="@selected.Icon" />
+                <span>Loại: @TypeText(selected.Type)</span>
+            </div>
+            <p class="mt-3 text-[14px] text-red-600">@error</p>
+        </ChildContent>
+    </Modal>
+}
+
+@if (editing)
+{
+    <Modal Title="@(editingId == 0 ? "Thêm danh mục" : "Sửa danh mục")" OnClose="() => editing = false">
+        <div class="grid gap-3">
+            <label class="ui-label">Tên danh mục<input class="ui-field" maxlength="100" @bind="categoryName" /></label>
+            <label class="ui-label">Loại
+                <UiSelect TValue="CategoryType" @bind-Value="type" Options="typeOptions" />
+            </label>
+            <span class="text-[14px] font-medium">Biểu tượng</span>
+            <IconPicker @bind-Value="icon" />
+            <p class="text-[14px] text-red-600">@error</p>
+            <button class="ui-primary" @onclick="SaveAsync">Lưu</button>
+        </div>
+    </Modal>
+}
+
+@code {
+    private string name = "", categoryName = "";
+    private bool hideBalance, editing;
+    private string? notice, error;
+    private int editingId;
+    private CategoryType type = CategoryType.Expense;
+    private string icon = IconCatalog.DefaultKey;
+    private CategoryEntity? selected;
+    private List<CategoryEntity> categories = [];
+    private static readonly List<(CategoryType Value, string Label)> typeOptions = [.. Enum.GetValues<CategoryType>().Select(t => (t, TypeText(t)))];
+
+    protected override async Task OnInitializedAsync()
+    {
+        name = Preferences.Default.Get("name", "Bạn");
+        hideBalance = Preferences.Default.Get("hideBalance", false);
+        categories = (await Service.GetAsync()).ToList();
+    }
+
+    private void SaveProfile()
+    {
+        name = string.IsNullOrWhiteSpace(name) ? "Bạn" : name.Trim();
+        Preferences.Default.Set("name", name);
+        Preferences.Default.Set("hideBalance", hideBalance);
+        notice = "Đã lưu.";
+    }
+
+    private void Select(CategoryEntity c) { error = null; selected = c; }
+
+    private void OpenForm(CategoryEntity? c)
+    {
+        error = null;
+        editingId = c?.Id ?? 0;
+        categoryName = c?.CategoryName ?? "";
+        type = c?.Type ?? CategoryType.Expense;
+        icon = c?.Icon ?? IconCatalog.DefaultKey;
+        editing = true;
+        selected = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        var entity = new CategoryEntity { Id = editingId, CategoryName = categoryName, Type = type, Icon = icon };
+        error = editingId == 0 ? await Service.CreateAsync(entity) : await Service.UpdateAsync(entity);
+        if (error is not null) return;
+        editing = false;
+        categories = (await Service.GetAsync()).ToList();
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!await Service.DeleteAsync(selected!.Id))
+        {
+            error = "Không thể xóa danh mục đang có giao dịch hoặc ngân sách.";
+            return;
+        }
+        selected = null;
+        categories = (await Service.GetAsync()).ToList();
+    }
+
+    private static string TypeText(CategoryType type) => type == CategoryType.Income ? "Thu" : "Chi";
+}

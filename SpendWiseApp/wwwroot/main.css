@@ -20,3 +20,22 @@
         cursor: pointer;
     }
 }
+
+@layer components {
+    .ui-card {
+        @apply rounded-[20px] border border-line bg-white;
+    }
+
+    .ui-field {
+        @apply min-h-11 rounded-xl border border-line bg-white px-3 text-[14px] text-ink;
+    }
+
+    .ui-label {
+        @apply grid gap-1.5 text-[14px] font-medium;
+    }
+
+    .ui-primary {
+        @apply inline-flex min-h-11 items-center justify-center rounded-[11px] bg-brand px-4 text-[14px] font-semibold text-white;
+    }
+}
+
