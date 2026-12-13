@@ -1,0 +1,17 @@
+<div class="grid grid-cols-6 gap-2 sm:grid-cols-8">
+    @foreach (var (key, label) in IconCatalog.CategoryIcons)
+    {
+        <button type="button" title="@label" aria-label="@label" aria-pressed="@(Value == key)"
+                class="@($"grid size-11 place-items-center rounded-xl border {(Value == key ? "border-brand bg-[#eee7ff] text-brand" : "border-line bg-white text-muted")}")"
+                @onclick="() => SelectAsync(key)">
+            <Icon Name="@key" Size="20" />
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = IconCatalog.DefaultKey;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private Task SelectAsync(string key) => ValueChanged.InvokeAsync(key);
+}

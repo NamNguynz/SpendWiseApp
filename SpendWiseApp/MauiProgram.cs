@@ -35,7 +35,7 @@ namespace SpendWiseApp
             var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDBContext>>();
             using (var context = dbFactory.CreateDbContext())
             {
-                context.Database.MigrateAsync();
+                context.Database.Migrate();
             }
 
             return app;

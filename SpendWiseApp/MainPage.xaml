@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:SpendWiseApp"
              xmlns:components="clr-namespace:SpendWiseApp.Components"
-             x:Class="SpendWiseApp.MainPage">
+             x:Class="SpendWiseApp.MainPage"
+             SafeAreaEdges="{OnPlatform Android=Container, Default=None}"
+             BackgroundColor="{OnPlatform Android=Black}">
 
     <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>
