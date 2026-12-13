@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
 <div class="min-h-dvh">
     <aside class="fixed inset-y-0 left-0 z-10 hidden w-[220px] flex-col border-r border-line bg-white px-4 py-6 md:flex">
@@ -17,28 +18,60 @@
         </nav>
     </aside>
 
-    <main class="mx-auto max-w-[1200px] px-4 pt-5 pb-28 md:ml-[220px] md:px-8 md:pb-8">
-        @Body
-    </main>
+    <div class="md:ml-[220px]">
+        <header class="flex min-h-[65px] items-center justify-between border-b border-line bg-white px-4 md:px-8">
+            <div class="flex items-center gap-2.5 md:hidden">
+                <span class="grid size-9 place-items-center rounded-[11px] bg-brand text-white"><Icon Name="logo" Size="23" /></span>
+                <span class="text-[22px] font-extrabold tracking-tight">Spend<span class="text-brand">Wise</span></span>
+            </div>
+
+            <div class="hidden text-[14px] text-muted md:block">
+                Không gian cá nhân / <span class="font-semibold text-ink">@CurrentTitle</span>
+            </div>
+
+            <a href="/caidat" class="flex min-h-11 items-center gap-2.5 text-[14px] font-semibold text-ink no-underline">
+                <span class="grid size-9 place-items-center rounded-full bg-[#eae0ff] font-bold text-[#5733b9]">@Initial</span>
+                <span class="hidden sm:block">@UserName</span>
+            </a>
+        </header>
+
+        <main class="mx-auto max-w-[1200px] px-4 pt-5 pb-28 md:px-8 md:pb-8">
+            @Body
+        </main>
+    </div>
 
     <nav class="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
         @foreach (var n in Nav)
         {
             <NavLink href="@n.Href" Match="NavLinkMatch.All" ActiveClass="bg-[#f1eaff] text-brand!"
                      class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-center text-[11px] font-medium text-muted no-underline">
-                <Icon Name="@n.Icon" Size="18" />@n.Title
+                <Icon Name="@n.Icon" Size="18" />
+                <span class="whitespace-nowrap min-[420px]:hidden">@n.Short</span>
+                <span class="hidden whitespace-nowrap min-[420px]:inline">@n.Title</span>
             </NavLink>
         }
     </nav>
 </div>
 
 @code {
-    private static readonly (string Href, string Title, string Icon)[] Nav =
+    private static readonly (string Href, string Title, string Short, string Icon)[] Nav =
     [
-        ("/", "Tổng quan", "grid"),
-        ("/giaodich", "Giao dịch", "swap"),
-        ("/ngansach", "Ngân sách", "target"),
-        ("/thongke", "Báo cáo", "chart"),
-        ("/danhmuc", "Danh mục", "dots")
+        ("/", "Tổng quan", "T.quan", "grid"),
+        ("/giaodich", "Giao dịch", "G.dịch", "swap"),
+        ("/ngansach", "Ngân sách", "N.sách", "target"),
+        ("/thongke", "Báo cáo", "Báo cáo", "chart"),
+        ("/caidat", "Cài đặt", "Cài đặt", "settings")
     ];
+
+    private string UserName => Preferences.Default.Get("name", "Bạn");
+    private string Initial => UserName.Trim() is { Length: > 0 } s ? s[..1].ToUpper() : "?";
+
+    private string CurrentTitle
+    {
+        get
+        {
+            var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0];
+            return Nav.FirstOrDefault(n => n.Href == path).Title ?? "Danh mục";
+        }
+    }
 }
