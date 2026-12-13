@@ -1,5 +1,77 @@
 ﻿@page "/"
+@using SpendWiseApp.Services
+@using SpendWiseApp.Models.Entities
+@using SpendWiseApp.Components.Shared
+@inject ReportService Reports
+@inject TransactionService Transactions
 
-<h1>Hello, world!</h1>
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Tổng quan</h1>
+        <p class="mt-1 text-[14px] text-muted">Tháng @today.Month/@today.Year</p>
+    </div>
+    <a href="/giaodich" class="inline-flex min-h-11 items-center gap-2 rounded-[11px] bg-brand px-4 text-[14px] font-semibold text-white no-underline">
+        <Icon Name="plus" Size="19" />Thêm giao dịch
+    </a>
+</div>
 
-Welcome to your new app.
+<div class="grid gap-3 min-[475px]:grid-cols-2 min-[1100px]:grid-cols-[1.5fr_1fr_1fr]">
+    <section class="min-h-[140px] rounded-[20px] bg-linear-to-br from-[#4820ad] to-[#723de7] px-5 py-4 text-white min-[475px]:col-span-2 min-[1100px]:col-span-1 relative isolate overflow-hidden">
+        <BalanceArt />
+        <div class="relative z-10">
+            <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-[14px] font-medium"><Icon Name="wallet" Size="17" />Tổng số dư</span>
+                <button class="grid size-11 place-items-center rounded-xl" aria-label="Ẩn hoặc hiện số dư" @onclick="() => hidden = !hidden">
+                    <Icon Name="@(hidden ? "eyeOff" : "eye")" Size="19" />
+                </button>
+            </div>
+        </div>
+        <p class="mt-2 text-3xl font-bold tracking-tight">@(hidden ? "••••••••" : balance.ToString("N0")) ₫</p>
+    </section>
+
+    <Metric Title="Thu nhập" Value="current.Income" Previous="previous.Income" IsIncome="true" />
+    <Metric Title="Chi tiêu" Value="current.Expense" Previous="previous.Expense" />
+</div>
+
+<section class="mt-4 overflow-hidden rounded-[20px] border border-line bg-white">
+    <div class="flex items-center justify-between px-4 py-4">
+        <h2 class="text-lg font-bold">Giao dịch gần đây</h2>
+        <a href="/giaodich" class="text-[14px] font-semibold text-brand no-underline">Xem tất cả</a>
+    </div>
+
+    @foreach (var t in recent)
+    {
+        var income = t.Category.Type == CategoryType.Income;
+        <div class="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-[14px]">
+            <div class="min-w-0">
+                <p class="truncate font-semibold">@t.Title</p>
+                <p class="text-muted">@t.Category.CategoryName · @t.Date.ToString("dd/MM/yyyy")</p>
+            </div>
+            <span class="@($"shrink-0 font-semibold {(income ? "text-[#147455]" : "text-ink")}")">
+                @(income ? "+" : "−")@t.Amount.ToString("N0") ₫
+            </span>
+        </div>
+    }
+
+    @if (recent.Count == 0)
+    {
+        <p class="border-t border-line px-4 py-10 text-center text-[14px] text-muted">Chưa có giao dịch nào.</p>
+    }
+</section>
+
+@code {
+    private readonly DateTime today = DateTime.Today;
+    private (long Income, long Expense) current, previous;
+    private long balance;
+    private bool hidden;
+    private IReadOnlyCollection<TransactionEntity> recent = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var last = today.AddMonths(-1);
+        current = await Reports.GetMonthAsync(today.Month, today.Year);
+        previous = await Reports.GetMonthAsync(last.Month, last.Year);
+        balance = await Reports.GetBalanceAsync(today.Month, today.Year);
+        recent = (await Transactions.GetAsync(null, null, null, null, 1, 4)).Items;
+    }
+}
