@@ -1,7 +1,6 @@
 ﻿@page "/"
 @using SpendWiseApp.Services
 @using SpendWiseApp.Models.Entities
-@using SpendWiseApp.Components.Shared
 @inject ReportService Reports
 @inject TransactionService Transactions
 
@@ -45,7 +44,7 @@
         <div class="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-[14px]">
             <div class="min-w-0">
                 <p class="truncate font-semibold">@t.Title</p>
-                <p class="text-muted">@t.Category.CategoryName · @t.Date.ToString("dd/MM/yyyy")</p>
+                <p class="flex items-center gap-1 text-muted"><Icon Name="@t.Category.Icon" Size="14" />@t.Category.CategoryName · @t.Date.ToString("dd/MM/yyyy")</p>
             </div>
             <span class="@($"shrink-0 font-semibold {(income ? "text-[#147455]" : "text-ink")}")">
                 @(income ? "+" : "−")@t.Amount.ToString("N0") ₫

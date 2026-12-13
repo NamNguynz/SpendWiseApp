@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SpendWiseApp.Data;
 using SpendWiseApp.Models.Entities;
+using SpendWiseApp.Shared;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -48,7 +49,8 @@ namespace SpendWiseApp.Services
             var entity = new CategoryEntity
             {
                 CategoryName = name,
-                Type = category.Type
+                Type = category.Type,
+                Icon = NormalizeIcon(category.Icon)
             };
 
             db.Categories.Add(entity);
@@ -82,6 +84,7 @@ namespace SpendWiseApp.Services
 
             existing.CategoryName = name;
             existing.Type = category.Type;
+            existing.Icon = NormalizeIcon(category.Icon);
 
             try
             {
@@ -119,7 +122,13 @@ namespace SpendWiseApp.Services
             if (category.CategoryName.Trim().Length > 100)
                 return "Tên danh mục tối đa 100 ký tự.";
 
+            if (!IconCatalog.IsValidCategoryIcon(NormalizeIcon(category.Icon)))
+                return "Icon không hợp lệ.";
+
             return null;
         }
+
+        private static string NormalizeIcon(string? icon) =>
+            string.IsNullOrWhiteSpace(icon) ? IconCatalog.DefaultKey : icon.Trim();
     }
 }

@@ -25,6 +25,7 @@ namespace SpendWiseApp.Data
                 entity.HasKey(c => c.Id);
                 entity.Property(c => c.CategoryName).IsRequired().HasMaxLength(100);
                 entity.Property(c => c.Type).IsRequired().HasConversion<string>();
+                entity.Property(c => c.Icon).IsRequired().HasMaxLength(50).HasDefaultValue("wallet-cards");
                 entity.HasIndex(c => new { c.CategoryName, c.Type }).IsUnique();
             });
 

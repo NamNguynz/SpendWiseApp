@@ -68,6 +68,13 @@ namespace SpendWiseApp.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("wallet-cards");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -119,19 +126,23 @@ namespace SpendWiseApp.Data.Migrations
 
             modelBuilder.Entity("SpendWiseApp.Models.Entities.BudgetEntity", b =>
                 {
-                    b.HasOne("SpendWiseApp.Models.Entities.CategoryEntity", null)
+                    b.HasOne("SpendWiseApp.Models.Entities.CategoryEntity", "category")
                         .WithMany("Budgets")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("category");
                 });
 
             modelBuilder.Entity("SpendWiseApp.Models.Entities.TransactionEntity", b =>
                 {
-                    b.HasOne("SpendWiseApp.Models.Entities.CategoryEntity", null)
+                    b.HasOne("SpendWiseApp.Models.Entities.CategoryEntity", "Category")
                         .WithMany("Transactions")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("SpendWiseApp.Models.Entities.CategoryEntity", b =>

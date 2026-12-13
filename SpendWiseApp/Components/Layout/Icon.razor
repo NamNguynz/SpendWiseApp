@@ -1,26 +1,11 @@
 ﻿<svg aria-hidden="true" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-     stroke-width="@(Name == "dots" ? "3" : "1.75")" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
-    <path d="@Paths.GetValueOrDefault(Name)" />
+     stroke-width="@icon.StrokeWidth" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+    @((MarkupString)icon.Markup)
 </svg>
 
 @code {
     [Parameter, EditorRequired] public string Name { get; set; } = "";
     [Parameter] public int Size { get; set; } = 20;
 
-    private static readonly Dictionary<string, string> Paths = new()
-    {
-        ["logo"] = "M3 14l5-5 4 4 7-7m-5 0h5v5M4 19h15",
-        ["grid"] = "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-        ["swap"] = "M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4",
-        ["target"] = "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-4a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm0-5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
-        ["chart"] = "M3 3v18h18M8 16v-4m5 4V7m5 9V4",
-        ["dots"] = "M4 12h.01m8 0h.01m8 0h.01",
-        ["plus"] = "M12 5v14M5 12h14",
-        ["wallet"] = "M20 8V5H5a2 2 0 0 0 0 4h16v12H5a2 2 0 0 1-2-2V7m18 6h-5a2 2 0 0 0 0 4h5",
-        ["down"] = "M17 7 7 17m0-8v8h8",
-        ["up"] = "M7 17 17 7m-8 0h8v8",
-        ["eye"] = "M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
-        ["eyeOff"] = "m3 3 18 18M10 6.2 12 6c6.4 0 10 6 10 6a15 15 0 0 1-2.5 3M6.3 7.8C3.5 9.6 2 12 2 12s3.6 6 10 6c1.5 0 2.8-.3 4-.8",
-        ["settings"] = "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM9 3h6l.7 2.6 2 .9 2.4-.7 2 3.5-1.8 1.9v1.6l1.8 1.9-2 3.5-2.4-.7-2 .9L15 21H9l-.7-2.6-2-.9-2.4.7-2-3.5 1.8-1.9v-1.6L1.9 9.3l2-3.5 2.4.7 2-.9L9 3Z",
-    };
+    private IconDef icon => IconCatalog.Get(Name);
 }
