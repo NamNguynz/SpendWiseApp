@@ -1,0 +1,19 @@
+﻿<section class="flex min-h-[140px] min-w-0 flex-col justify-center rounded-[20px] border border-line bg-white p-4">
+    <div class="flex items-center gap-2.5">
+        <span class="@($"grid size-9 place-items-center rounded-[10px] {(IsIncome ? "bg-[#e2f7ef] text-[#137457]" : "bg-[#fff0e4] text-[#a44818]")}")">
+            <Icon Name="@(IsIncome ? "down" : "up")" Size="19" />
+        </span>
+        <h2 class="text-[14px] font-medium text-muted">@Title</h2>
+    </div>
+    <p class="mt-3 text-2xl font-bold tracking-tight">@Value.ToString("N0") ₫</p>
+    <p class="mt-1 text-[14px] text-muted">@Change so với tháng trước</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public long Value { get; set; }
+    [Parameter] public long Previous { get; set; }
+    [Parameter] public bool IsIncome { get; set; }
+
+    private string Change => Previous == 0 ? "Mới" : $"{(Value - Previous) * 100.0 / Previous:+0.#;-0.#;0}%";
+}

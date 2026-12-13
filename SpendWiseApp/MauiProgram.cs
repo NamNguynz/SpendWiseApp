@@ -24,6 +24,7 @@ namespace SpendWiseApp
             builder.Services.AddScoped<TransactionService>();
             builder.Services.AddScoped<CategoryService>();
             builder.Services.AddScoped<BudgetService>();
+            builder.Services.AddScoped<ReportService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();

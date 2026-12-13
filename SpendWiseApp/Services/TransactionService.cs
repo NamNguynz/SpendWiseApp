@@ -16,7 +16,7 @@ namespace SpendWiseApp.Services
             _factory = factory;
         }
 
-        public async Task<(IReadOnlyCollection<TransactionEntity>, int Total)> GetAsync(string? title, long? amount, DateTime? date, int? categoryId, int pageNumber, int pageSize)
+        public async Task<(IReadOnlyCollection<TransactionEntity> Items, int Total)> GetAsync(string? title, long? amount, DateTime? date, int? categoryId, int pageNumber, int pageSize)
         {
             await using var db = await _factory.CreateDbContextAsync();
             IQueryable<TransactionEntity> query = db.Transactions;

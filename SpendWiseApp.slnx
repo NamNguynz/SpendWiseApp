@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="SpendWiseApp/SpendWiseApp.csproj" />
+  <Project Path="SpendWiseApp/SpendWiseApp.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>
