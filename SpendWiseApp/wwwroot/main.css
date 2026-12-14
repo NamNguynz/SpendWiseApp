@@ -22,6 +22,10 @@
 }
 
 @layer components {
+    .balance-card {
+        background-image: linear-gradient(135deg, #4820ad 0%, #723de7 100%);
+    }
+
     .ui-card {
         @apply rounded-[20px] border border-line bg-white;
     }

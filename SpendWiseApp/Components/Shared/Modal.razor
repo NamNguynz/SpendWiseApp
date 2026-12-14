@@ -1,15 +1,17 @@
-﻿<div class="fixed inset-0 z-50 grid place-items-center bg-[#21143f]/45 p-4" @onclick="OnClose">
-    <div role="dialog" aria-modal="true" aria-label="@Title" @onclick:stopPropagation="true"
-         class="flex max-h-[90dvh] w-full max-w-md flex-col rounded-[22px] bg-white shadow-2xl">
-        <div class="flex items-center justify-between gap-2 px-5 pt-5">
-            <h2 class="min-w-0 truncate text-xl font-bold">@Title</h2>
-            <div class="flex items-center">
-                @Actions
-                <button type="button" aria-label="Đóng" class="grid size-11 place-items-center rounded-xl text-xl" @onclick="OnClose">✕</button>
+﻿<div class="fixed inset-0 z-50 overflow-y-auto bg-[#21143f]/45" @onclick="OnClose">
+    <div class="grid min-h-full place-items-center p-4">
+        <div role="dialog" aria-modal="true" aria-label="@Title" @onclick:stopPropagation="true"
+             class="w-full max-w-md rounded-[22px] bg-white shadow-2xl">
+            <div class="flex items-center justify-between gap-2 px-5 pt-5">
+                <h2 class="min-w-0 truncate text-xl font-bold">@Title</h2>
+                <div class="flex items-center">
+                    @Actions
+                    <button type="button" aria-label="Đóng" class="grid size-11 place-items-center rounded-xl text-xl" @onclick="OnClose">✕</button>
+                </div>
             </div>
-        </div>
-        <div class="overflow-y-auto px-5 pt-4 pb-5">
-            @ChildContent
+            <div class="px-5 pt-4 pb-5">
+                @ChildContent
+            </div>
         </div>
     </div>
 </div>
