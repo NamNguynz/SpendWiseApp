@@ -30,28 +30,48 @@
     <section class="ui-card min-w-0 p-4">
         <h2 class="text-lg font-bold">Cơ cấu chi tiêu</h2>
         <p class="mt-1 text-[14px] text-muted">Tổng chi: @total.ToString("N0") ₫</p>
-        @for (var i = 0; i < categories.Count; i++)
-        {
-            var c = categories[i];
-            var percent = total == 0 ? 0 : c.Total * 100 / total;
-            <div class="mt-3">
-                <div class="flex justify-between gap-2 text-[14px]">
-                    <span class="truncate">@c.Name</span><span class="shrink-0">@c.Total.ToString("N0") ₫ · @percent%</span>
-                </div>
-                <div class="mt-1 h-2.5 rounded-full bg-[#f0edf6]">
-                    <div class="h-full rounded-full" style="width:@percent%; background:@Colors[i % Colors.Length]"></div>
-                </div>
-            </div>
-        }
+
         @if (categories.Count == 0)
         {
             <p class="py-8 text-center text-muted">Chưa có khoản chi.</p>
+        }
+        else
+        {
+            <div class="relative mx-auto my-4 size-36">
+                <svg viewBox="0 0 100 100" class="size-full" role="img" aria-label="Cơ cấu chi tiêu">
+                    <g transform="rotate(-90 50 50)">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="#f0edf6" stroke-width="12" />
+                        @foreach (var s in Slices)
+                        {
+                            <circle cx="50" cy="50" r="42" fill="none" pathLength="100" stroke-width="12"
+                                    stroke="@s.Color" stroke-dasharray="@s.Dash" stroke-dashoffset="@s.Offset">
+                                <title>@s.Label</title>
+                            </circle>
+                        }
+                    </g>
+                </svg>
+                <div class="pointer-events-none absolute inset-0 grid place-content-center text-center">
+                    <span class="text-[13px] text-muted">Tổng chi</span>
+                    <span class="text-lg font-bold">@((total / 1_000_000.0).ToString("0.#")) tr ₫</span>
+                </div>
+            </div>
+
+            <ul class="grid gap-2 text-[14px]">
+                @foreach (var s in Slices)
+                {
+                    <li class="flex items-center gap-2">
+                        <span class="size-2.5 shrink-0 rounded-full" style="background:@s.Color"></span>
+                        <span class="min-w-0 flex-1 truncate">@s.Name</span>
+                        <span class="shrink-0 font-semibold">@s.Percent.ToString("0.#")%</span>
+                    </li>
+                }
+            </ul>
         }
     </section>
 </div>
 
 @code {
-    private static readonly string[] Colors = ["#794ced", "#f6a258", "#3cbba1", "#b7a6ef", "#217f69"];
+    private static readonly string[] Colors = ["#794ced", "#f6a258", "#3cbba1", "#b7a6ef", "#c9c2da"];
     private DateTime month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private List<MonthTotal> trend = [];
     private List<CategoryTotal> categories = [];
@@ -59,6 +79,28 @@
 
     private sealed record MonthTotal(DateTime Month, long Income, long Expense);
     private sealed record CategoryTotal(string Name, long Total);
+    private sealed record Slice(string Name, string Color, double Percent, string Dash, string Offset, string Label);
+
+    private List<Slice> Slices
+    {
+        get
+        {
+            const double gap = 1.2; 
+            var slices = new List<Slice>();
+            var cumulative = 0.0;
+            for (var i = 0; i < categories.Count; i++)
+            {
+                var c = categories[i];
+                var percent = total == 0 ? 0 : c.Total * 100.0 / total;
+                var visible = Math.Max(percent - gap, 0.6);
+                var dash = visible.ToString("0.##", CultureInfo.InvariantCulture) + " " + (100 - visible).ToString("0.##", CultureInfo.InvariantCulture);
+                var offset = (-cumulative).ToString("0.##", CultureInfo.InvariantCulture);
+                slices.Add(new Slice(c.Name, Colors[i % Colors.Length], percent, dash, offset, $"{c.Name}: {c.Total:N0} ₫ ({percent:0.#}%)"));
+                cumulative += percent;
+            }
+            return slices;
+        }
+    }
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -73,12 +115,14 @@
         }
 
         var (transactions, _) = await Transactions.GetAsync(null, null, null, null, 1, int.MaxValue);
-        categories = transactions
+        var all = transactions
             .Where(t => t.Date.Month == month.Month && t.Date.Year == month.Year && t.Category.Type == CategoryType.Expense)
             .GroupBy(t => t.Category.CategoryName)
             .Select(g => new CategoryTotal(g.Key, g.Sum(t => t.Amount)))
             .OrderByDescending(c => c.Total)
             .ToList();
+
+        categories = all.Count <= 4 ? all : [.. all.Take(4), new CategoryTotal("Khác", all.Skip(4).Sum(c => c.Total))];
 
         total = categories.Sum(c => c.Total);
         max = Math.Max(1, trend.Max(m => Math.Max(m.Income, m.Expense)));
