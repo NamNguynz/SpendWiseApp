@@ -7,7 +7,7 @@
 |Thành phần|Công nghệ sử dụng|
 |:---|:---|
 |Nền tảng|.NET 10 (LTS), .NET MAUI Blazor Hybrid|
-|Giao diện|Razor Components, HTML/CSS|
+|Giao diện|Razor Components, HTML/CSS, TailwindCSS|
 |ORM|Entity Framework Core (Microsoft.EntityFrameworkCore.Sqlite)|
 |CSDL|SQLite|
 
@@ -33,11 +33,50 @@
 - Xu hướng thu chi theo tháng.
 
 ### IV. Kiến trúc hệ thống
+- Mô hình: Đây là ứng dụng quản lý chi tiêu đa nền tảng được xây dựng bằng .NET MAUI Blazor Hybrid, sử dụng Blazor cho giao diện, C# cho xử lý nghiệp vụ, và SQLite để lưu dữ liệu offline trên thiết bị.
 
 ### V. Cơ cấu thư mục
+```
+SpendWiseApp/
+├── App.xaml(.cs)
+├── MainPage.xaml(.cs)
+├── MauiProgram.cs
+├── SpendWiseApp.csproj
+│
+├── Components/                 # Toàn bộ UI Blazor
+│   ├── _Imports.razor 
+│   ├── Routes.razor
+│   ├── Layout/                  # MainLayout, Icon
+│   ├── Pages/                   # Trang nghiệp vụ
+│   └── Shared/                  # Hỗ trợ hiện thị khác
+│
+├── Data/
+│   ├── AppDBContext.cs
+│   ├── AppDBContextFactory.cs
+│   └── Migrations/
+│
+├── Models/Entities/
+│
+├── Services/                     # Dịch vụ hệ thống
+│
+├── Shared/
+│   └── IconCatalog.cs            # Hỗ trợ truy cập Icon
+│
+├── Platforms/                    # Code native từng nền tảng 
+├── Resources/
+├── Properties/launchSettings.json
+│
+└── wwwroot/                      # Tài nguyên web tĩnh
+    ├── index.html                # Host page
+    ├── main.css                  # Source Tailwind v4
+    ├── tailwind.css              # Output đã biên dịch
+    ├── app.css                   # CSS mặc định Blazor
+    └── icons/                    # 43 SVG Lucide
+```
 
 ### VI. Thiết kế CSDL
 ```mermaid
+
 erDiagram
     Categories ||--|{ Transactions : "phân loại"
     Categories o|--|{ Budgets : "có hạn mức"
@@ -46,6 +85,7 @@ erDiagram
         int Id PK
         string Name
         string Type
+        string Icon
     }
 
     Transactions {
@@ -73,7 +113,8 @@ erDiagram
 |:---|:---|:---|:---|
 | `Id` | INTEGER | PK, AUTOINCREMENT | Mã danh mục |
 | `Name` | TEXT(100) | NOT NULL | Tên danh mục |
-| `Type` | INTEGER | NOT NULL | 0 = Income, 1 = Expense |
+| `Type` | INTEGER | NOT NULL | CHECK IN Income, Expense |
+| `Icon` | TEXT(50)| NOT NULL | Tên Icon biểu diễn |
  
 2. Transactions
  
@@ -92,11 +133,22 @@ erDiagram
 |:---|:---|:---|:---|
 | `Id` | INTEGER | PK, AUTOINCREMENT | Mã ngân sách |
 | `CategoryId` | INTEGER | FK → `Categories.Id`, NULLABLE, ON DELETE RESTRICT | Danh mục |
+| `Title` | TEXT(100) | NOT NULL | Danh mục |
 | `Month` | INTEGER | NOT NULL, 1–12 | Tháng áp dụng |
 | `Year` | INTEGER | NOT NULL | Năm áp dụng |
 | `Amount` | INTEGER | NOT NULL, > 0 | Hạn mức |
 
 ### VII. Yêu cầu
+1. End User
+- Android 7.0 Nougat trở lên
+- Windows 10 bản 1809 (10.0.17763) trở lên hoặc Windows 11, x64
+
+2. Bản build
+- .NET 10 SDK
+- MAUI workloads: maui-android (kèm Android SDK + JDK 21) và maui-windows
+- Windows 10/11
+- Node.js + npm
+- Visual Studio 2024 hoặc 2026
 
 ### VIII. Hướng dẫn cài đặt
 1. Cài đặt qua Repo
