@@ -30,10 +30,10 @@
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
         <!-- Display name -->
-        <ApplicationTitle>SpendWiseApp</ApplicationTitle>
+        <ApplicationTitle>SpendWise</ApplicationTitle>
 
         <!-- App Identifier -->
-        <ApplicationId>com.companyname.spendwiseapp</ApplicationId>
+        <ApplicationId>com.namdz.spendwiseapp</ApplicationId>
 
         <!-- Versions -->
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
