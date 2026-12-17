@@ -15,5 +15,13 @@ obj/
 *.db-shm
 *.db-wal
 
+# Certificates
+*.pfx
+*.cer
+
 # Release files
 release/
+
+# App bundles
+AppPackages/
+BundleArtifacts/
