@@ -148,9 +148,42 @@ erDiagram
 - MAUI workloads: maui-android (kèm Android SDK + JDK 21) và maui-windows
 - Windows 10/11
 - Node.js + npm
+- Tailwindcss
 - Visual Studio 2024 hoặc 2026
 
 ### VIII. Hướng dẫn cài đặt
 1. Cài đặt qua Repo
+- Clone Repo về máy:
+```
+git clone https://github.com/NamNguynz/SpendWiseApp.git
+```
+- Gỡ remote:
+```
+cd SpendWiseApp
+git remote remove origin
+```
+- Biên dịch lại Tailwindcss mỗi khi có thay đổi:
+```
+npx @tailwindcss/cli -i ./wwwroot/main.css -o ./wwwroot/tailwind.css
+```
+- Xuất file .apk:
+```
+dotnet publish -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+```
+- Xuất file .msix:
+    - Cài đặt certificate trong Platforms/Windows/Package.appxmanifest
+    - Xuất file .msix kèm với certificate vừa cài đặt:
+```
+Export-Certificate -Cert Cert:\CurrentUser\My\33C8D61A402342C451F560BB7786138E6E21306D -FilePath SpendWise.cer
 
+dotnet publish SpendWiseApp/SpendWiseApp.csproj -f net10.0-windows10.0.19041.0 -c Release `
+  -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true
+```
 2. Cài đặt qua file cài đặt
+- Android:
+    - Bật quyền `Cài đặt các ứng dụng không xác định`.
+    - Tải file .apk trong mục release về và tiến hành cài đặt.
+- Windows:
+    - Tải file .cer trong mục release về thiết bị.
+    - Mở file .cer $\rightarrow$ Install Certificate $\rightarrow$ Store Location: Local Machine $\rightarrow$ Place a the certificate in the following store: Trusted People.
+    - Tải file .msix trong mục release về và tiến hành cài đặt
