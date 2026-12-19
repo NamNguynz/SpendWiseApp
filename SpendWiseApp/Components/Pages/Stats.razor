@@ -52,7 +52,7 @@
                 </svg>
                 <div class="pointer-events-none absolute inset-0 grid place-content-center text-center">
                     <span class="text-[13px] text-muted">Tổng chi</span>
-                    <span class="text-lg font-bold">@((total / 1_000_000.0).ToString("0.#")) tr ₫</span>
+                    <span class="text-base font-bold whitespace-nowrap">@Compact(total)</span>
                 </div>
             </div>
 
@@ -137,4 +137,19 @@
     }
 
     private long Height(long value) => value * 100 / max;
+
+    private static string Compact(long amount)
+    {
+        switch (amount)
+        {
+            case long n when n >= 1_000_000_000:
+                return $"{n / 1_000_000_000.0:0.#} tỷ ₫";
+            case long n when n >= 1_000_000:
+                return $"{n / 1_000_000.0:0.#} tr ₫";
+            case long n when n >= 1_000:
+                return $"{n / 1_000.0:0.#} ng ₫";
+            default:
+                return $"{amount:N0} ₫";
+        }
+    }
 }
