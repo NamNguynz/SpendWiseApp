@@ -81,7 +81,7 @@
     private List<CategoryEntity> categories = [];
     private List<(int? Value, string Label)> filterOptions = [(null, "Mọi danh mục")];
     private List<(int Value, string Label)> categoryOptions = [(0, "-- Chọn danh mục --")];
-    private static readonly List<(int Value, string Label)> sizeOptions = [(5, "5"), (10, "10"), (15, "15")];
+    private static readonly List<(int Value, string Label)> sizeOptions = [(5, "5"), (10, "10"), (15, "15"), (20, "20"), (25, "25")];
     private IReadOnlyCollection<TransactionEntity> items = [];
     private TransactionEntity? selected;
     private TransactionEntity? input;
@@ -95,8 +95,22 @@
     protected override async Task OnInitializedAsync()
     {
         categories = (await Categories.GetAsync()).ToList();
-        filterOptions = [(null, "Mọi danh mục"), .. categories.Select(c => ((int?)c.Id, c.CategoryName))];
-        categoryOptions = [(0, "-- Chọn danh mục --"), .. categories.Select(c => (c.Id, $"{c.CategoryName} ({TypeText(c.Type)})"))];
+        filterOptions = new List<(int?, string)>();
+        filterOptions.Add((null, "Mọi danh mục"));
+
+        foreach (var c in categories)
+        {
+            filterOptions.Add((c.Id, c.CategoryName));
+        }
+
+        categoryOptions = new List<(int, string)>();
+        categoryOptions.Add((0, "-- Chọn danh mục --"));
+
+        foreach (var c in categories)
+        {
+            categoryOptions.Add((c.Id, $"{c.CategoryName} ({TypeText(c.Type)})"));
+        }
+
         await LoadAsync();
     }
 
